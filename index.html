@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codage de Huffman - Apprendre de façon interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #52b788;
+            --accent: #95d5b2;
+            --dark: #1b4332;
+            --light: #d8f3dc;
+            --bg: #f8fdf8;
+            --text: #1b3c2f;
+            --node-bg: #ffffff;
+            --shadow: rgba(45, 106, 79, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--light) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 1rem;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            border: 2px solid var(--accent);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-card h2 {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card h2::before {
+            content: '🌳';
+            font-size: 1.5rem;
+        }
+
+        .info-card p {
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.1);
+            transform: scale(1.01);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            box-shadow: 0 4px 15px rgba(82, 183, 136, 0.3);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:hover {
+            box-shadow: 0 6px 25px rgba(82, 183, 136, 0.4);
+        }
+
+        .step-indicator {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            display: none;
+            animation: slideUp 0.6s ease-out 0.4s both;
+        }
+
+        .step-indicator.active {
+            display: block;
+        }
+
+        .step-title {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .frequency-table {
+            display: grid;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .freq-item {
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            padding: 0.8rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid var(--accent);
+            animation: popIn 0.4s ease-out backwards;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .freq-char {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+            background: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .freq-count {
+            background: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .tree-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem 0.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .tree-visualization {
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease-out backwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .node-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 15px var(--shadow);
+            position: relative;
+            animation: pulse 0.6s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .node-children {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        .node-children::before {
+            content: '';
+            position: absolute;
+            top: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 1rem;
+            background: var(--primary);
+        }
+
+        .tree-branch {
+            position: relative;
+        }
+
+        .tree-branch::before {
+            content: '';
+            position: absolute;
+            top: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 2rem;
+            background: var(--primary);
+        }
+
+        .branch-label {
+            position: absolute;
+            top: -1.5rem;
+            left: -1.5rem;
+            background: var(--dark);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .branch-label.right {
+            left: auto;
+            right: -1.5rem;
+        }
+
+        .code-table {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .code-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            margin-bottom: 0.6rem;
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            border-radius: 12px;
+            border: 2px solid var(--accent);
+            animation: slideRight 0.5s ease-out backwards;
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .code-char {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+            background: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+        }
+
+        .code-binary {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            color: white;
+            background: var(--secondary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            letter-spacing: 2px;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            color: white;
+            box-shadow: 0 8px 30px var(--shadow);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .result-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-section h3::before {
+            content: '✨';
+            font-size: 1.3rem;
+        }
+
+        .encoded-text {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            line-height: 1.8;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stats {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.8rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .compression-badge {
+            background: var(--accent);
+            color: var(--dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+                padding: 2rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .info-card, .input-section, .code-table, .result-section {
+                padding: 2rem;
+            }
+
+            .node-circle {
+                width: 60px;
+                height: 60px;
+                font-size: 0.9rem;
+            }
+
+            .node-children {
+                gap: 3rem;
+            }
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--light);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌳 Codage de Huffman</h1>
+        <p>Comprenez la compression de données pas à pas</p>
+    </div>
+
+    <div class="container">
+        <div class="info-card">
+            <h2>Qu'est-ce que le codage de Huffman ?</h2>
+            <p>
+                Le codage de Huffman est une technique de compression sans perte qui assigne des codes binaires courts 
+                aux caractères fréquents et des codes plus longs aux caractères rares. C'est comme donner des surnoms 
+                courts aux personnes qu'on voit souvent !
+            </p>
+        </div>
+
+        <div class="input-section">
+            <label for="textInput">✏️ Entrez votre texte à encoder :</label>
+            <div class="input-group">
+                <textarea 
+                    id="textInput" 
+                    placeholder="Exemple : HELLO WORLD ou votre propre texte..."
+                    rows="4"
+                >BONJOUR</textarea>
+            </div>
+            <button class="btn" onclick="startEncoding()">🚀 Encoder le texte</button>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="margin-top: 1rem; color: var(--primary); font-weight: 600;">Construction de l'arbre...</p>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        class HuffmanNode {
+            constructor(char, freq, left = null, right = null) {
+                this.char = char;
+                this.freq = freq;
+                this.left = left;
+                this.right = right;
+            }
+        }
+
+        function buildFrequencyTable(text) {
+            const freq = {};
+            for (let char of text) {
+                freq[char] = (freq[char] || 0) + 1;
+            }
+            return freq;
+        }
+
+        function buildHuffmanTree(frequencies) {
+            const nodes = Object.entries(frequencies)
+                .map(([char, freq]) => new HuffmanNode(char, freq));
+            
+            nodes.sort((a, b) => a.freq - b.freq);
+
+            while (nodes.length > 1) {
+                const left = nodes.shift();
+                const right = nodes.shift();
+                const parent = new HuffmanNode(null, left.freq + right.freq, left, right);
+                
+                nodes.push(parent);
+                nodes.sort((a, b) => a.freq - b.freq);
+            }
+
+            return nodes[0];
+        }
+
+        function generateCodes(node, prefix = '', codes = {}) {
+            if (!node) return codes;
+
+            if (node.char !== null) {
+                codes[node.char] = prefix || '0';
+                return codes;
+            }
+
+            generateCodes(node.left, prefix + '0', codes);
+            generateCodes(node.right, prefix + '1', codes);
+
+            return codes;
+        }
+
+        function renderTree(node, depth = 0) {
+            if (!node) return '';
+
+            const isLeaf = node.char !== null;
+            const label = isLeaf ? node.char : node.freq;
+
+            if (isLeaf) {
+                return `
+                    <div class="tree-node" style="animation-delay: ${depth * 0.1}s">
+                        <div class="node-circle">
+                            <div style="font-size: 1.2rem;">${node.char === ' ' ? '␣' : node.char}</div>
+                            <div style="font-size: 0.7rem; opacity: 0.9;">${node.freq}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="tree-node" style="animation-delay: ${depth * 0.1}s">
+                    <div class="node-circle">
+                        <div>${node.freq}</div>
+                    </div>
+                    <div class="node-children">
+                        <div class="tree-branch">
+                            <div class="branch-label">0</div>
+                            ${renderTree(node.left, depth + 1)}
+                        </div>
+                        <div class="tree-branch">
+                            <div class="branch-label right">1</div>
+                            ${renderTree(node.right, depth + 1)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function startEncoding() {
+            const text = document.getElementById('textInput').value.trim().toUpperCase();
+            
+            if (!text) {
+                alert('Veuillez entrer du texte !');
+                return;
+            }
+
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('loader').classList.add('active');
+
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            const frequencies = buildFrequencyTable(text);
+            const tree = buildHuffmanTree(frequencies);
+            const codes = generateCodes(tree);
+            
+            let resultsHTML = '';
+
+            // Step 1: Frequency table
+            resultsHTML += `
+                <div class="step-indicator active">
+                    <div class="step-title">📊 Étape 1 : Calculer les fréquences</div>
+                    <div class="frequency-table">
+            `;
+
+            Object.entries(frequencies)
+                .sort((a, b) => b[1] - a[1])
+                .forEach(([char, freq], index) => {
+                    resultsHTML += `
+                        <div class="freq-item" style="animation-delay: ${index * 0.1}s">
+                            <div class="freq-char">${char === ' ' ? '␣' : char}</div>
+                            <div class="freq-count">${freq} fois</div>
+                        </div>
+                    `;
+                });
+
+            resultsHTML += `</div></div>`;
+
+            // Step 2: Tree visualization
+            resultsHTML += `
+                <div class="step-indicator active">
+                    <div class="step-title">🌲 Étape 2 : Construire l'arbre de Huffman</div>
+                    <p style="text-align: center; margin-bottom: 1rem; color: var(--text); font-size: 0.9rem;">
+                        Les branches à gauche = 0, à droite = 1
+                    </p>
+                    <div class="tree-container">
+                        <div class="tree-visualization">
+                            ${renderTree(tree)}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Step 3: Code table
+            resultsHTML += `
+                <div class="step-indicator active">
+                    <div class="step-title">🔢 Étape 3 : Générer les codes binaires</div>
+                    <div class="code-table">
+            `;
+
+            Object.entries(codes)
+                .sort((a, b) => a[1].length - b[1].length)
+                .forEach(([char, code], index) => {
+                    resultsHTML += `
+                        <div class="code-item" style="animation-delay: ${index * 0.1}s">
+                            <div class="code-char">${char === ' ' ? '␣' : char}</div>
+                            <div class="code-binary">${code}</div>
+                        </div>
+                    `;
+                });
+
+            resultsHTML += `</div></div>`;
+
+            // Step 4: Results
+            const encoded = text.split('').map(c => codes[c]).join('');
+            const originalBits = text.length * 8;
+            const compressedBits = encoded.length;
+            const compressionRatio = ((1 - compressedBits / originalBits) * 100).toFixed(1);
+
+            resultsHTML += `
+                <div class="result-section">
+                    <h3>Résultat final</h3>
+                    <div class="encoded-text">${encoded}</div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Texte original</span>
+                            <span class="stat-value">${originalBits} bits</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Texte compressé</span>
+                            <span class="stat-value">${compressedBits} bits</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Économie</span>
+                            <span class="stat-value">${originalBits - compressedBits} bits</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="compression-badge">
+                            💾 Compression : ${compressionRatio}%
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('loader').classList.remove('active');
+            document.getElementById('results').innerHTML = resultsHTML;
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
